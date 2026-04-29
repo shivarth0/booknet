@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BookNet Admin Panel</title>
+<style>
+/* ── Reset & Variables ── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg: #0f1117; --surface: #1a1d27; --surface2: #22263a;
+  --border: #2e3348; --accent: #6c63ff; --accent2: #c8673a;
+  --green: #34d399; --red: #f87171; --yellow: #fbbf24;
+  --text: #e2e8f0; --muted: #8892a4; --white: #fff;
+  --font: 'Inter', system-ui, sans-serif;
+  --nav-w: 220px; --head-h: 60px;
+}
+html { font-size: 14px; }
+body { font-family: var(--font); background: var(--bg); color: var(--text);
+       display: flex; min-height: 100vh; overflow-x: hidden; }
+a { color: inherit; text-decoration: none; }
+button { font-family: var(--font); cursor: pointer; border: none; }
+input, select, textarea { font-family: var(--font); }
+ul { list-style: none; }
+
+/* ── Sidebar ── */
+.sidebar {
+  width: var(--nav-w); min-height: 100vh; background: var(--surface);
+  border-right: 1px solid var(--border); position: fixed; left: 0; top: 0;
+  display: flex; flex-direction: column; z-index: 100;
+}
+.sidebar-logo {
+  height: var(--head-h); display: flex; align-items: center;
+  padding: 0 20px; border-bottom: 1px solid var(--border);
+  font-size: 1.2rem; font-weight: 800; letter-spacing: -0.02em; color: var(--white);
+}
+.sidebar-logo span { color: var(--accent); }
+.nav-section { padding: 12px 0; }
+.nav-label {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--muted); padding: 6px 20px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 20px; color: var(--muted); font-size: 0.85rem; font-weight: 500;
+  cursor: pointer; transition: all 0.18s; border-left: 3px solid transparent;
+}
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active { background: var(--surface2); color: var(--white);
+                   border-left-color: var(--accent); }
+.nav-item svg { flex-shrink: 0; }
+
+/* ── Main Content ── */
+.main { margin-left: var(--nav-w); flex: 1; display: flex; flex-direction: column; }
+.topbar {
+  height: var(--head-h); background: var(--surface);
+  border-bottom: 1px solid var(--border); display: flex; align-items: center;
+  justify-content: space-between; padding: 0 28px; position: sticky; top: 0; z-index: 50;
+}
+.topbar-title { font-size: 1rem; font-weight: 700; color: var(--white); }
+.topbar-right { display: flex; align-items: center; gap: 16px; }
+.admin-badge {
+  background: var(--accent); color: var(--white); padding: 4px 12px;
+  border-radius: 20px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em;
+}
+.logout-btn {
+  background: transparent; color: var(--muted); font-size: 0.8rem; padding: 6px 14px;
+  border: 1px solid var(--border); border-radius: 6px; transition: all 0.18s;
+}
+.logout-btn:hover { color: var(--red); border-color: var(--red); }
+.content { padding: 28px; flex: 1; }
+
+/* ── Pages ── */
+.page { display: none; }
+.page.active { display: block; }
+.page-header { margin-bottom: 24px; }
+.page-header h2 { font-size: 1.4rem; font-weight: 800; color: var(--white); margin-bottom: 4px; }
+.page-header p { color: var(--muted); font-size: 0.82rem; }
+
+/* ── KPI Cards ── */
+.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+.kpi-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: 20px; position: relative; overflow: hidden;
+}
+.kpi-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+}
+.kpi-card.k1::before { background: var(--accent); }
+.kpi-card.k2::before { background: var(--green); }
+.kpi-card.k3::before { background: var(--yellow); }
+.kpi-card.k4::before { background: var(--accent2); }
+.kpi-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+             letter-spacing: 0.1em; color: var(--muted); margin-bottom: 10px; }
+.kpi-val { font-size: 1.9rem; font-weight: 800; color: var(--white); line-height: 1; }
+.kpi-sub { font-size: 0.72rem; color: var(--muted); margin-top: 6px; }
+
+/* ── Chart Grid ── */
+.chart-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 28px; }
+.chart-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px;
+}
+.chart-title { font-size: 0.82rem; font-weight: 700; color: var(--white);
+               margin-bottom: 16px; text-transform: uppercase; letter-spacing: 0.08em; }
+.chart-area { height: 200px; position: relative; }
+
+/* Bar Chart */
+.bar-chart { display: flex; align-items: flex-end; gap: 6px; height: 100%; }
+.bar-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; }
+.bar {
+  width: 100%; border-radius: 4px 4px 0 0; background: var(--accent);
+  opacity: 0.75; transition: opacity 0.2s; min-height: 4px;
+}
+.bar:hover { opacity: 1; }
+.bar-label { font-size: 9px; color: var(--muted); white-space: nowrap; }
+
+/* Donut Chart */
+.donut-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; height: 100%; justify-content: center; }
+.donut-svg { width: 130px; height: 130px; }
+.donut-legend { width: 100%; display: flex; flex-direction: column; gap: 6px; }
+.legend-item { display: flex; align-items: center; gap: 8px; font-size: 0.75rem; }
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.legend-val { margin-left: auto; color: var(--muted); }
+
+/* ── Top Books Table ── */
+.top-books { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px; }
+.tb-header { display: grid; grid-template-columns: 2fr 1fr 80px; gap: 12px;
+             padding: 8px 0; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
+.tb-col { font-size: 10px; font-weight: 700; text-transform: uppercase;
+          letter-spacing: 0.1em; color: var(--muted); }
+.tb-row { display: grid; grid-template-columns: 2fr 1fr 80px; gap: 12px;
+          padding: 10px 0; border-bottom: 1px solid var(--border); align-items: center; }
+.tb-row:last-child { border-bottom: none; }
+.tb-title { font-weight: 600; color: var(--text); }
+.tb-author { font-size: 0.75rem; color: var(--muted); }
+.sold-bar-wrap { display: flex; align-items: center; gap: 8px; }
+.sold-bar { height: 6px; border-radius: 3px; background: var(--accent); opacity: 0.7; }
+.sold-num { font-size: 0.75rem; color: var(--muted); }
+
+/* ── Data Table ── */
+.table-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px; gap: 12px; flex-wrap: wrap;
+}
+.search-box {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 6px; padding: 8px 14px; color: var(--text);
+  font-size: 0.82rem; outline: none; width: 260px;
+}
+.search-box::placeholder { color: var(--muted); }
+.search-box:focus { border-color: var(--accent); }
+.btn-primary {
+  background: var(--accent); color: var(--white); padding: 9px 18px;
+  border-radius: 6px; font-size: 0.8rem; font-weight: 700;
+  display: flex; align-items: center; gap: 6px; transition: opacity 0.2s;
+}
+.btn-primary:hover { opacity: 0.85; }
+.btn-sm {
+  padding: 5px 12px; font-size: 0.72rem; border-radius: 4px;
+  font-weight: 600; transition: all 0.18s;
+}
+.btn-edit { background: rgba(108,99,255,0.15); color: var(--accent); }
+.btn-edit:hover { background: rgba(108,99,255,0.3); }
+.btn-del  { background: rgba(248,113,113,0.12); color: var(--red); }
+.btn-del:hover { background: rgba(248,113,113,0.25); }
+.btn-save { background: var(--green); color: #0f1117; }
+.btn-cancel-sm { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table thead tr { border-bottom: 1px solid var(--border); }
+.data-table th {
+  text-align: left; font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.1em; color: var(--muted); padding: 10px 12px;
+}
+.data-table td { padding: 12px; border-bottom: 1px solid var(--border);
+                 font-size: 0.82rem; vertical-align: middle; }
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+.badge-status {
+  display: inline-block; padding: 3px 10px; border-radius: 20px;
+  font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+}
+.s-active    { background: rgba(52,211,153,0.12); color: var(--green); }
+.s-inactive  { background: rgba(248,113,113,0.12); color: var(--red); }
+.s-delivered { background: rgba(52,211,153,0.12); color: var(--green); }
+.s-shipped   { background: rgba(108,99,255,0.12); color: var(--accent); }
+.s-processing{ background: rgba(251,191,36,0.12); color: var(--yellow); }
+.s-cancelled { background: rgba(248,113,113,0.12); color: var(--red); }
+
+.cover-chip {
+  width: 28px; height: 40px; border-radius: 3px; display: inline-block; flex-shrink: 0;
+}
+.table-wrap {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; overflow: hidden;
+}
+
+/* ── Pagination ── */
+.pag { display: flex; gap: 6px; align-items: center; margin-top: 16px; justify-content: flex-end; }
+.pag-btn {
+  width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center;
+  justify-content: center; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+  border: 1px solid var(--border); background: var(--surface2); color: var(--muted); transition: all 0.18s;
+}
+.pag-btn.active { background: var(--accent); border-color: var(--accent); color: var(--white); }
+.pag-btn:hover:not(.active) { border-color: var(--accent); color: var(--accent); }
+
+/* ── Modal ── */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+  z-index: 1000; align-items: center; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  width: 560px; max-width: 95vw; max-height: 90vh; overflow-y: auto; padding: 28px;
+}
+.modal-title { font-size: 1.1rem; font-weight: 800; color: var(--white); margin-bottom: 20px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-grid.full { grid-template-columns: 1fr; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group.span2 { grid-column: span 2; }
+.form-label { font-size: 10px; font-weight: 700; text-transform: uppercase;
+              letter-spacing: 0.1em; color: var(--muted); }
+.form-input {
+  background: var(--surface2); border: 1px solid var(--border); border-radius: 6px;
+  padding: 9px 12px; color: var(--text); font-size: 0.82rem; outline: none; transition: all 0.18s;
+}
+.form-input:focus { border-color: var(--accent); }
+.form-input::placeholder { color: var(--muted); }
+textarea.form-input { min-height: 80px; resize: vertical; }
+.modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+
+/* ── Login Screen ── */
+.login-screen {
+  position: fixed; inset: 0; background: var(--bg);
+  display: flex; align-items: center; justify-content: center; z-index: 9999;
+}
+.login-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 40px; width: 360px; text-align: center;
+}
+.login-logo { font-size: 1.6rem; font-weight: 800; color: var(--white); margin-bottom: 6px; }
+.login-logo span { color: var(--accent); }
+.login-sub { color: var(--muted); font-size: 0.8rem; margin-bottom: 28px; }
+.login-error { color: var(--red); font-size: 0.78rem; margin-top: 10px; display: none; }
+
+/* ── Toast ── */
+.toast-wrap { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+  padding: 12px 18px; border-radius: 8px; font-size: 0.82rem; min-width: 240px;
+  animation: toastIn 0.3s ease;
+}
+.toast.success { border-color: var(--green); color: var(--green); }
+.toast.error   { border-color: var(--red);   color: var(--red); }
+@keyframes toastIn { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform:none; } }
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--surface); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- ── LOGIN SCREEN ── -->
+<div class="login-screen" id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">Book<span>Net</span></div>
+    <div class="login-sub">Admin Panel — Sign In</div>
+    <div class="form-group" style="text-align:left; margin-bottom:12px;">
+      <label class="form-label">Email</label>
+      <input class="form-input" id="login-email" type="email" placeholder="admin@booknet.com" value="admin@booknet.com">
+    </div>
+    <div class="form-group" style="text-align:left; margin-bottom:20px;">
+      <label class="form-label">Password</label>
+      <input class="form-input" id="login-password" type="password" placeholder="Password" value="">
+    </div>
+    <button class="btn-primary" style="width:100%;justify-content:center;" onclick="doLogin()">Sign In</button>
+    <div class="login-error" id="login-error">Invalid credentials</div>
+  </div>
+</div>
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar" id="sidebar" style="display:none;">
+  <div class="sidebar-logo">Book<span>Net</span> <span style="font-size:0.65rem;color:var(--muted);margin-left:6px;font-weight:400;">Admin</span></div>
+  <div class="nav-section">
+    <div class="nav-label">Overview</div>
+    <div class="nav-item active" data-page="dashboard">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Catalog</div>
+    <div class="nav-item" data-page="books">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      Books
+    </div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Sales</div>
+    <div class="nav-item" data-page="orders">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+      Orders
+    </div>
+  </div>
+</aside>
+
+<!-- ── MAIN ── -->
+<div class="main" id="main-content" style="display:none;">
+  <div class="topbar">
+    <div class="topbar-title" id="topbar-title">Dashboard</div>
+    <div class="topbar-right">
+      <span class="admin-badge">ADMIN</span>
+      <span id="admin-name" style="font-size:0.8rem;color:var(--muted);"></span>
+      <button class="logout-btn" onclick="doLogout()">Sign Out</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ── DASHBOARD PAGE ── -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <h2>Dashboard</h2>
+        <p>Sales analytics and store overview</p>
+      </div>
+
+      <!-- KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-card k1">
+          <div class="kpi-label">Total Revenue</div>
+          <div class="kpi-val" id="kpi-revenue">₹0</div>
+          <div class="kpi-sub">All time</div>
+        </div>
+        <div class="kpi-card k2">
+          <div class="kpi-label">Orders This Month</div>
+          <div class="kpi-val" id="kpi-orders-month">0</div>
+          <div class="kpi-sub" id="kpi-orders-total">0 total</div>
+        </div>
+        <div class="kpi-card k3">
+          <div class="kpi-label">Active Books</div>
+          <div class="kpi-val" id="kpi-books">0</div>
+          <div class="kpi-sub">In catalog</div>
+        </div>
+        <div class="kpi-card k4">
+          <div class="kpi-label">Registered Users</div>
+          <div class="kpi-val" id="kpi-users">0</div>
+          <div class="kpi-sub">Customers</div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="chart-grid">
+        <div class="chart-card">
+          <div class="chart-title">Revenue — Last 30 Days</div>
+          <div class="chart-area">
+            <div class="bar-chart" id="revenue-chart"></div>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Sales by Genre</div>
+          <div class="chart-area">
+            <div class="donut-wrap">
+              <svg class="donut-svg" id="donut-svg" viewBox="0 0 120 120"></svg>
+              <div class="donut-legend" id="donut-legend"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Books -->
+      <div class="top-books">
+        <div class="chart-title">Top Selling Books</div>
+        <div class="tb-header">
+          <div class="tb-col">Title / Author</div>
+          <div class="tb-col">Units Sold</div>
+          <div class="tb-col">Chart</div>
+        </div>
+        <div id="top-books-list"></div>
+      </div>
+    </div>
+
+    <!-- ── BOOKS PAGE ── -->
+    <div class="page" id="page-books">
+      <div class="page-header">
+        <h2>Books Management</h2>
+        <p>Add, edit, or remove books from the catalog</p>
+      </div>
+      <div class="table-toolbar">
+        <input class="search-box" id="book-search" placeholder="Search books…" oninput="filterBooks()">
+        <button class="btn-primary" onclick="openBookModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Book
+        </button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>Cover</th><th>Title</th><th>Author</th><th>Genre</th>
+            <th>Price</th><th>Rating</th><th>Stock</th><th>Status</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="books-tbody"></tbody>
+        </table>
+      </div>
+      <div class="pag" id="books-pag"></div>
+    </div>
+
+    <!-- ── ORDERS PAGE ── -->
+    <div class="page" id="page-orders">
+      <div class="page-header">
+        <h2>Orders</h2>
+        <p>View and manage customer orders</p>
+      </div>
+      <div class="table-toolbar">
+        <input class="search-box" id="order-search" placeholder="Search by order number…" oninput="filterOrders()">
+        <select class="form-input" id="order-status-filter" onchange="filterOrders()" style="width:160px; background:var(--surface2);">
+          <option value="">All Statuses</option>
+          <option>PROCESSING</option><option>SHIPPED</option>
+          <option>DELIVERED</option><option>CANCELLED</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>Order #</th><th>Customer</th><th>Items</th>
+            <th>Total</th><th>Status</th><th>Date</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="orders-tbody"></tbody>
+        </table>
+      </div>
+      <div class="pag" id="orders-pag"></div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ── BOOK MODAL ── -->
+<div class="modal-overlay" id="book-modal">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">Add New Book</div>
+    <input type="hidden" id="book-id">
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Title *</label>
+        <input class="form-input" id="f-title" placeholder="Book title">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Author *</label>
+        <input class="form-input" id="f-author" placeholder="Author name">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Price (₹) *</label>
+        <input class="form-input" id="f-price" type="number" min="0" placeholder="299">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Genre *</label>
+        <select class="form-input" id="f-genre">
+          <option value="">Select genre…</option>
+          <option>Fiction</option><option>Sci-Fi</option><option>Self-Help</option>
+          <option>Business</option><option>Finance</option><option>History</option>
+          <option>Philosophy</option><option>Psychology</option><option>Memoir</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Rating (0–5)</label>
+        <input class="form-input" id="f-rating" type="number" min="0" max="5" step="0.1" placeholder="4.5">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Badge</label>
+        <input class="form-input" id="f-badge" placeholder="Bestseller, Classic…">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Stock Quantity</label>
+        <input class="form-input" id="f-stock" type="number" min="0" placeholder="50">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Cover Color (hex)</label>
+        <input class="form-input" id="f-color" type="color" value="#2c3e50">
+      </div>
+      <div class="form-group">
+        <label class="form-label">ISBN</label>
+        <input class="form-input" id="f-isbn" placeholder="978-0-000-00000-0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Publisher</label>
+        <input class="form-input" id="f-publisher" placeholder="Publisher name">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Pages</label>
+        <input class="form-input" id="f-pages" type="number" min="1" placeholder="320">
+      </div>
+      <div class="form-group span2">
+        <label class="form-label">Description</label>
+        <textarea class="form-input" id="f-desc" placeholder="Short description…"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-primary btn-sm btn-cancel-sm" onclick="closeBookModal()">Cancel</button>
+      <button class="btn-primary btn-sm btn-save" onclick="saveBook()">Save Book</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── TOAST CONTAINER ── -->
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script>
+// ── CONFIG ──────────────────────────────────────────────────
+const API = 'http://localhost:8080/api';
+let TOKEN = '';
+let currentAdmin = null;
+
+// ── LOCAL MOCK DATA (used when backend not connected) ────────
+// Falls back to mock if API call fails — useful during dev
+const MOCK_BOOKS = [
+  { id:1,  title:"The Midnight Library",     author:"Matt Haig",           price:399, genre:"Fiction",    rating:4.7, badge:"Bestseller", coverColor:"#2c3e50", stockQuantity:50, active:true },
+  { id:2,  title:"Atomic Habits",            author:"James Clear",         price:449, genre:"Self-Help",  rating:4.9, badge:"Top Pick",   coverColor:"#8b4513", stockQuantity:75, active:true },
+  { id:3,  title:"Project Hail Mary",        author:"Andy Weir",           price:379, genre:"Sci-Fi",     rating:4.8, badge:"Award",      coverColor:"#2d4a3e", stockQuantity:40, active:true },
+  { id:4,  title:"Dune",                     author:"Frank Herbert",       price:349, genre:"Sci-Fi",     rating:4.9, badge:"Classic",    coverColor:"#c8673a", stockQuantity:60, active:true },
+  { id:5,  title:"The Psychology of Money",  author:"Morgan Housel",       price:429, genre:"Finance",    rating:4.8, badge:"Popular",    coverColor:"#374151", stockQuantity:55, active:true },
+  { id:6,  title:"Sapiens",                  author:"Yuval Noah Harari",   price:399, genre:"History",    rating:4.7, badge:null,         coverColor:"#4a2040", stockQuantity:45, active:true },
+  { id:7,  title:"The Alchemist",            author:"Paulo Coelho",        price:299, genre:"Fiction",    rating:4.6, badge:"Classic",    coverColor:"#1a3a5c", stockQuantity:80, active:true },
+  { id:8,  title:"Ikigai",                   author:"Héctor García",       price:329, genre:"Self-Help",  rating:4.5, badge:null,         coverColor:"#3d2b1f", stockQuantity:35, active:true },
+  { id:9,  title:"Educated",                 author:"Tara Westover",       price:369, genre:"Memoir",     rating:4.8, badge:"Memoir",     coverColor:"#1c3d2a", stockQuantity:42, active:true },
+  { id:10, title:"1984",                     author:"George Orwell",       price:249, genre:"Fiction",    rating:4.9, badge:"Classic",    coverColor:"#2a1a0e", stockQuantity:100,active:true },
+  { id:11, title:"The Lean Startup",         author:"Eric Ries",           price:419, genre:"Business",   rating:4.6, badge:null,         coverColor:"#0a3d62", stockQuantity:30, active:true },
+  { id:12, title:"Norwegian Wood",           author:"Haruki Murakami",     price:379, genre:"Fiction",    rating:4.7, badge:null,         coverColor:"#4a3728", stockQuantity:38, active:true },
+  { id:13, title:"Man's Search for Meaning", author:"Viktor E. Frankl",    price:279, genre:"Philosophy", rating:4.9, badge:"Essential",  coverColor:"#1a1a2e", stockQuantity:65, active:true },
+  { id:14, title:"Thinking, Fast and Slow",  author:"Daniel Kahneman",     price:449, genre:"Psychology", rating:4.7, badge:null,         coverColor:"#2e4057", stockQuantity:28, active:true },
+  { id:15, title:"The Great Gatsby",         author:"F. Scott Fitzgerald", price:229, genre:"Fiction",    rating:4.6, badge:"Classic",    coverColor:"#1e3a2f", stockQuantity:90, active:true },
+  { id:16, title:"Zero to One",              author:"Peter Thiel",         price:399, genre:"Business",   rating:4.6, badge:null,         coverColor:"#3d1c02", stockQuantity:33, active:true },
+];
+
+const MOCK_DASHBOARD = {
+  totalRevenue: 284500, revenueThisMonth: 42800,
+  totalOrders: 312, ordersThisMonth: 47,
+  totalBooks: 16, totalUsers: 128,
+  ordersByStatus: { PROCESSING:12, SHIPPED:8, DELIVERED:289, CANCELLED:3 },
+  revenueChart: Array.from({length:14}, (_,i) => ({
+    date: new Date(Date.now() - (13-i)*86400000).toISOString().slice(5,10),
+    revenue: Math.floor(Math.random()*8000 + 2000)
+  })),
+  salesByGenre: [
+    {genre:'Fiction',unitsSold:140},{genre:'Self-Help',unitsSold:95},
+    {genre:'Sci-Fi',unitsSold:72},{genre:'Business',unitsSold:58},
+    {genre:'History',unitsSold:42},{genre:'Others',unitsSold:65},
+  ],
+  topBooks: [
+    {title:'Atomic Habits',author:'James Clear',unitsSold:89},
+    {title:'1984',author:'George Orwell',unitsSold:74},
+    {title:'Dune',author:'Frank Herbert',unitsSold:62},
+    {title:'The Midnight Library',author:'Matt Haig',unitsSold:55},
+    {title:'Sapiens',author:'Yuval Noah Harari',unitsSold:48},
+  ]
+};
+
+const MOCK_ORDERS = Array.from({length:12}, (_,i) => ({
+  id: i+1,
+  orderNumber: `BN-2026-${String(i+1).padStart(4,'0')}`,
+  items: [{bookTitle:'Sample Book', quantity:1+Math.floor(Math.random()*3)}],
+  total: (200 + Math.floor(Math.random()*800)).toFixed(2),
+  status: ['PROCESSING','SHIPPED','DELIVERED','CANCELLED'][Math.floor(Math.random()*4)],
+  createdAt: new Date(Date.now() - i*3*86400000).toISOString(),
+  userEmail: `user${i+1}@example.com`
+}));
+
+// State
+let useMock = false;
+let booksData = [];
+let ordersData = [];
+let bookPage = 0;
+let orderPage = 0;
+const PAGE_SIZE = 8;
+
+// ── AUTH ─────────────────────────────────────────────────────
+async function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value.trim();
+  const errEl = document.getElementById('login-error');
+
+  try {
+    const res = await fetch(`${API}/auth/login`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({email, password})
+    });
+    if (!res.ok) throw new Error('bad creds');
+    const data = await res.json();
+    if (data.role !== 'ADMIN') { errEl.style.display='block'; errEl.textContent='Not an admin account.'; return; }
+    TOKEN = data.token;
+    currentAdmin = data;
+    useMock = false;
+    initAdmin();
+  } catch(e) {
+    // If backend not running, allow mock login with admin@booknet.com / Admin@2026
+    if (email === 'admin@booknet.com' && password === 'Admin@2026') {
+      useMock = true;
+      currentAdmin = {firstName:'Admin', email};
+      initAdmin();
+    } else {
+      errEl.style.display = 'block';
+      errEl.textContent = 'Invalid credentials. (Backend offline? Use admin@booknet.com / Admin@2026)';
+    }
+  }
+}
+
+function doLogout() {
+  TOKEN = ''; currentAdmin = null;
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('sidebar').style.display = 'none';
+  document.getElementById('main-content').style.display = 'none';
+  document.getElementById('login-password').value = '';
+}
+
+function initAdmin() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('sidebar').style.display = 'flex';
+  document.getElementById('main-content').style.display = 'flex';
+  document.getElementById('admin-name').textContent = currentAdmin.firstName || 'Admin';
+  if (useMock) toast('Running in demo mode — backend not connected', 'error');
+  loadDashboard();
+  loadBooks();
+  loadOrders();
+}
+
+// ── NAVIGATION ───────────────────────────────────────────────
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => {
+    const page = item.dataset.page;
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    item.classList.add('active');
+    document.getElementById(`page-${page}`).classList.add('active');
+    document.getElementById('topbar-title').textContent =
+      {dashboard:'Dashboard', books:'Books Management', orders:'Orders'}[page];
+  });
+});
+
+// ── API HELPER ───────────────────────────────────────────────
+async function apiFetch(path, opts = {}) {
+  const res = await fetch(API + path, {
+    ...opts,
+    headers: {'Content-Type':'application/json', 'Authorization': `Bearer ${TOKEN}`, ...(opts.headers||{}) }
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+// ── DASHBOARD ────────────────────────────────────────────────
+async function loadDashboard() {
+  let d;
+  if (useMock) { d = MOCK_DASHBOARD; }
+  else {
+    try { d = await apiFetch('/admin/dashboard'); }
+    catch { d = MOCK_DASHBOARD; }
+  }
+
+  document.getElementById('kpi-revenue').textContent = '₹' + Number(d.totalRevenue).toLocaleString('en-IN');
+  document.getElementById('kpi-orders-month').textContent = d.ordersThisMonth;
+  document.getElementById('kpi-orders-total').textContent = d.totalOrders + ' total';
+  document.getElementById('kpi-books').textContent = d.totalBooks;
+  document.getElementById('kpi-users').textContent = d.totalUsers;
+  renderBarChart(d.revenueChart);
+  renderDonut(d.salesByGenre);
+  renderTopBooks(d.topBooks);
+}
+
+function renderBarChart(data) {
+  const el = document.getElementById('revenue-chart');
+  if (!data || !data.length) { el.innerHTML = '<p style="color:var(--muted);margin:auto">No data</p>'; return; }
+  const max = Math.max(...data.map(d => Number(d.revenue)));
+  el.innerHTML = data.map(d => `
+    <div class="bar-wrap" title="₹${Number(d.revenue).toLocaleString()}">
+      <div class="bar" style="height:${Math.max(4,(Number(d.revenue)/max)*180)}px"></div>
+      <div class="bar-label">${d.date}</div>
+    </div>`).join('');
+}
+
+const DONUT_COLORS = ['#6c63ff','#34d399','#fbbf24','#c8673a','#f87171','#60a5fa'];
+function renderDonut(data) {
+  const svg = document.getElementById('donut-svg');
+  const leg = document.getElementById('donut-legend');
+  if (!data || !data.length) return;
+  const total = data.reduce((s,d) => s + d.unitsSold, 0);
+  const cx=60, cy=60, r=48, stroke=14;
+  const circ = 2*Math.PI*r;
+  let offset = 0;
+  let paths = '', legendHtml = '';
+  data.forEach((d, i) => {
+    const pct = d.unitsSold / total;
+    const dash = pct * circ;
+    paths += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none"
+      stroke="${DONUT_COLORS[i%DONUT_COLORS.length]}" stroke-width="${stroke}"
+      stroke-dasharray="${dash} ${circ-dash}"
+      stroke-dashoffset="${-offset}" transform="rotate(-90,${cx},${cy})"/>`;
+    legendHtml += `<div class="legend-item">
+      <div class="legend-dot" style="background:${DONUT_COLORS[i%DONUT_COLORS.length]}"></div>
+      <span>${d.genre}</span><span class="legend-val">${d.unitsSold}</span>
+    </div>`;
+    offset += dash;
+  });
+  svg.innerHTML = paths;
+  leg.innerHTML = legendHtml;
+}
+
+function renderTopBooks(books) {
+  const el = document.getElementById('top-books-list');
+  if (!books || !books.length) { el.innerHTML = '<p style="color:var(--muted);padding:12px">No data</p>'; return; }
+  const max = books[0].unitsSold;
+  el.innerHTML = books.map(b => `
+    <div class="tb-row">
+      <div><div class="tb-title">${b.title}</div><div class="tb-author">${b.author}</div></div>
+      <div style="font-weight:700;color:var(--text)">${b.unitsSold}</div>
+      <div class="sold-bar-wrap"><div class="sold-bar" style="width:${Math.round(b.unitsSold/max*60)}px"></div></div>
+    </div>`).join('');
+}
+
+// ── BOOKS ────────────────────────────────────────────────────
+async function loadBooks() {
+  if (useMock) { booksData = [...MOCK_BOOKS]; renderBooksTable(); return; }
+  try {
+    const data = await apiFetch('/admin/books?size=200');
+    booksData = data.content || [];
+  } catch { booksData = [...MOCK_BOOKS]; }
+  renderBooksTable();
+}
+
+function filterBooks() {
+  bookPage = 0; renderBooksTable();
+}
+
+function renderBooksTable() {
+  const q = (document.getElementById('book-search')?.value || '').toLowerCase();
+  const filtered = booksData.filter(b =>
+    b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q) || b.genre.toLowerCase().includes(q));
+  const total = filtered.length;
+  const paged = filtered.slice(bookPage * PAGE_SIZE, (bookPage+1) * PAGE_SIZE);
+
+  document.getElementById('books-tbody').innerHTML = paged.map(b => `
+    <tr>
+      <td><div class="cover-chip" style="background:linear-gradient(135deg,${b.coverColor||'#333'},${b.coverColor||'#333'}99)"></div></td>
+      <td><strong>${b.title}</strong>${b.badge?` <span class="badge-status s-active" style="font-size:9px">${b.badge}</span>`:''}</td>
+      <td>${b.author}</td>
+      <td>${b.genre}</td>
+      <td>₹${b.price}</td>
+      <td>${b.rating || '—'} ★</td>
+      <td>${b.stockQuantity ?? '—'}</td>
+      <td><span class="badge-status ${b.active ? 's-active':'s-inactive'}">${b.active?'Active':'Inactive'}</span></td>
+      <td style="display:flex;gap:6px;align-items:center;">
+        <button class="btn-primary btn-sm btn-edit" onclick="openBookModal(${b.id})">Edit</button>
+        <button class="btn-primary btn-sm btn-del" onclick="deleteBook(${b.id})">Delete</button>
+      </td>
+    </tr>`).join('');
+
+  renderPagination('books-pag', total, bookPage, p => { bookPage=p; renderBooksTable(); });
+}
+
+function openBookModal(id) {
+  const modal = document.getElementById('book-modal');
+  modal.classList.add('open');
+  if (id) {
+    const b = booksData.find(x => x.id === id);
+    document.getElementById('modal-title').textContent = 'Edit Book';
+    document.getElementById('book-id').value = id;
+    document.getElementById('f-title').value   = b.title;
+    document.getElementById('f-author').value  = b.author;
+    document.getElementById('f-price').value   = b.price;
+    document.getElementById('f-genre').value   = b.genre;
+    document.getElementById('f-rating').value  = b.rating;
+    document.getElementById('f-badge').value   = b.badge || '';
+    document.getElementById('f-stock').value   = b.stockQuantity;
+    document.getElementById('f-color').value   = b.coverColor || '#2c3e50';
+    document.getElementById('f-isbn').value    = b.isbn || '';
+    document.getElementById('f-publisher').value = b.publisher || '';
+    document.getElementById('f-pages').value   = b.pages || '';
+    document.getElementById('f-desc').value    = b.description || '';
+  } else {
+    document.getElementById('modal-title').textContent = 'Add New Book';
+    document.getElementById('book-id').value = '';
+    ['f-title','f-author','f-price','f-genre','f-rating','f-badge','f-stock',
+     'f-isbn','f-publisher','f-pages','f-desc'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('f-color').value = '#2c3e50';
+  }
+}
+function closeBookModal() { document.getElementById('book-modal').classList.remove('open'); }
+
+async function saveBook() {
+  const id = document.getElementById('book-id').value;
+  const payload = {
+    title: document.getElementById('f-title').value,
+    author: document.getElementById('f-author').value,
+    price: parseFloat(document.getElementById('f-price').value),
+    genre: document.getElementById('f-genre').value,
+    rating: parseFloat(document.getElementById('f-rating').value) || null,
+    badge: document.getElementById('f-badge').value || null,
+    stockQuantity: parseInt(document.getElementById('f-stock').value) || 0,
+    coverColor: document.getElementById('f-color').value,
+    isbn: document.getElementById('f-isbn').value || null,
+    publisher: document.getElementById('f-publisher').value || null,
+    pages: parseInt(document.getElementById('f-pages').value) || null,
+    description: document.getElementById('f-desc').value || null,
+  };
+
+  if (!payload.title || !payload.author || !payload.price || !payload.genre) {
+    toast('Please fill in required fields (Title, Author, Price, Genre)', 'error'); return;
+  }
+
+  if (useMock) {
+    if (id) {
+      const idx = booksData.findIndex(b => b.id === parseInt(id));
+      if (idx > -1) booksData[idx] = {...booksData[idx], ...payload};
+    } else {
+      booksData.unshift({id: Date.now(), ...payload, active:true});
+    }
+    toast(id ? 'Book updated!' : 'Book added!', 'success');
+    closeBookModal(); renderBooksTable(); return;
+  }
+
+  try {
+    if (id) await apiFetch(`/admin/books/${id}`, {method:'PUT', body:JSON.stringify(payload)});
+    else await apiFetch('/admin/books', {method:'POST', body:JSON.stringify(payload)});
+    toast(id ? 'Book updated!' : 'Book created!', 'success');
+    closeBookModal(); loadBooks();
+  } catch(e) { toast('Error saving book: ' + e.message, 'error'); }
+}
+
+async function deleteBook(id) {
+  if (!confirm('Deactivate this book from the catalog?')) return;
+  if (useMock) {
+    booksData = booksData.map(b => b.id === id ? {...b, active:false} : b);
+    toast('Book deactivated', 'success'); renderBooksTable(); return;
+  }
+  try {
+    await apiFetch(`/admin/books/${id}`, {method:'DELETE'});
+    toast('Book deactivated', 'success'); loadBooks();
+  } catch(e) { toast('Error: ' + e.message, 'error'); }
+}
+
+// ── ORDERS ───────────────────────────────────────────────────
+async function loadOrders() {
+  if (useMock) { ordersData = [...MOCK_ORDERS]; renderOrdersTable(); return; }
+  try {
+    const data = await apiFetch('/admin/orders?size=200');
+    ordersData = data.content || [];
+  } catch { ordersData = [...MOCK_ORDERS]; }
+  renderOrdersTable();
+}
+
+function filterOrders() { orderPage = 0; renderOrdersTable(); }
+
+function renderOrdersTable() {
+  const q = (document.getElementById('order-search')?.value || '').toLowerCase();
+  const sf = (document.getElementById('order-status-filter')?.value || '');
+  const filtered = ordersData.filter(o =>
+    o.orderNumber.toLowerCase().includes(q) &&
+    (!sf || o.status === sf));
+  const paged = filtered.slice(orderPage * PAGE_SIZE, (orderPage+1) * PAGE_SIZE);
+
+  document.getElementById('orders-tbody').innerHTML = paged.map(o => `
+    <tr>
+      <td><strong>${o.orderNumber}</strong></td>
+      <td>${o.userEmail || (o.user?.email) || '—'}</td>
+      <td>${o.items?.length || 0} item(s)</td>
+      <td>₹${Number(o.total).toFixed(2)}</td>
+      <td>
+        <select class="form-input" style="padding:4px 8px;font-size:0.75rem;width:130px;"
+          onchange="updateOrderStatus(${o.id}, this.value)">
+          ${['PROCESSING','SHIPPED','DELIVERED','CANCELLED'].map(s =>
+            `<option ${o.status===s?'selected':''}>${s}</option>`).join('')}
+        </select>
+      </td>
+      <td>${o.createdAt ? new Date(o.createdAt).toLocaleDateString('en-IN') : '—'}</td>
+      <td><span class="badge-status s-${o.status.toLowerCase()}">${o.status}</span></td>
+    </tr>`).join('');
+
+  renderPagination('orders-pag', filtered.length, orderPage, p => { orderPage=p; renderOrdersTable(); });
+}
+
+async function updateOrderStatus(id, status) {
+  if (useMock) {
+    ordersData = ordersData.map(o => o.id===id ? {...o, status} : o);
+    toast('Status updated', 'success'); return;
+  }
+  try {
+    await apiFetch(`/admin/orders/${id}/status`, {method:'PATCH', body:JSON.stringify({status})});
+    toast('Order status updated', 'success'); loadOrders();
+  } catch(e) { toast('Error: '+e.message, 'error'); }
+}
+
+// ── PAGINATION ───────────────────────────────────────────────
+function renderPagination(elId, total, current, cb) {
+  const pages = Math.ceil(total / PAGE_SIZE);
+  const el = document.getElementById(elId);
+  if (pages <= 1) { el.innerHTML=''; return; }
+  let html = '';
+  for (let i=0; i<pages; i++) {
+    html += `<div class="pag-btn${i===current?' active':''}" onclick="(${cb})(${i})">${i+1}</div>`;
+  }
+  el.innerHTML = html;
+}
+
+// ── TOAST ────────────────────────────────────────────────────
+function toast(msg, type='default') {
+  const wrap = document.getElementById('toast-wrap');
+  const el = document.createElement('div');
+  el.className = `toast${type!=='default'?' '+type:''}`;
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+
+// ── MODAL CLOSE on overlay click ─────────────────────────────
+document.getElementById('book-modal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeBookModal();
+});
+
+// ── ENTER to login ───────────────────────────────────────────
+document.getElementById('login-password').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doLogin();
+});
+</script>
+</body>
+</html>

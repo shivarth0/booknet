@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In — BookNet</title>
+    <link rel="stylesheet" href="assets/css/global.css">
+    <link rel="stylesheet" href="assets/css/layout.css">
+    <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body>
+
+<nav class="nav">
+    <div class="container nav-wrapper">
+        <a href="index.html" class="logo">BookNet</a>
+        <div class="nav-links">
+            <a href="catalog.html">Catalog</a>
+            <a href="about.html">About</a>
+            <a href="contact.html">Contact</a>
+        </div>
+        <div class="nav-actions">
+            <a href="cart.html" class="icon-btn cart-trigger"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span id="cart-count">0</span></a>
+        </div>
+    </div>
+</nav>
+
+<div class="auth-page">
+    <!-- Left Visual -->
+    <div class="auth-visual">
+        <p class="eyebrow">Welcome Back</p>
+        <h2>Your reading<br>journey awaits.</h2>
+        <p>Sign in to access your orders, wishlist, and personalized recommendations — all in one place.</p>
+    </div>
+
+    <!-- Right Form -->
+    <div class="auth-form-side">
+        <h3>BookNet</h3>
+        <p class="body-sm">Access your account or create one to get started.</p>
+
+        <div class="auth-tabs">
+            <div class="auth-tab active" data-tab="login">Sign In</div>
+            <div class="auth-tab" data-tab="register">Register</div>
+        </div>
+
+        <!-- Login Panel -->
+        <div class="auth-panel active" id="tab-login">
+            <form id="login-form">
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" class="form-input" placeholder="you@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" placeholder="••••••••" required>
+                </div>
+                <a href="#" class="forgot-link">Forgot password?</a>
+                <button type="submit" class="btn btn-primary" style="width:100%">Sign In</button>
+            </form>
+            <div class="auth-divider">or</div>
+            <p style="font-size:0.8rem; text-align:center; color:var(--muted);">Don't have an account? <span class="auth-switch" data-target="register" style="color:var(--black); font-weight:700; cursor:pointer; text-decoration:underline;">Create one →</span></p>
+        </div>
+
+        <!-- Register Panel -->
+        <div class="auth-panel" id="tab-register">
+            <form id="register-form">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+                    <div class="form-group">
+                        <label class="form-label">First Name</label>
+                        <input type="text" class="form-input" placeholder="First" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Last Name</label>
+                        <input type="text" class="form-input" placeholder="Last" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" class="form-input" placeholder="you@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" placeholder="Min. 6 characters" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Confirm Password</label>
+                    <input type="password" class="form-input" placeholder="Repeat password" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%">Create Account</button>
+            </form>
+            <p style="font-size:0.75rem; color:var(--muted); margin-top:16px; text-align:center;">Already have an account? <span class="auth-switch" data-target="login" style="color:var(--black); font-weight:700; cursor:pointer; text-decoration:underline;">Sign in →</span></p>
+        </div>
+    </div>
+</div>
+
+<script src="assets/js/main.js"></script>
+<script>
+    // ── Tab switching ────────────────────────────────────────
+    document.querySelectorAll('.auth-tab, .auth-switch').forEach(el => {
+        el.addEventListener('click', () => {
+            const target = el.dataset.tab || el.dataset.target;
+            document.querySelectorAll('.auth-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === target));
+            document.querySelectorAll('.auth-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${target}`));
+        });
+    });
+
+    // Handle hash on load
+    if (location.hash === '#register') {
+        document.querySelector('[data-tab="register"]').click();
+    }
+
+    // ── LOGIN ────────────────────────────────────────────────
+    document.getElementById('login-form').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const email    = this.querySelector('[type=email]').value;
+        const password = this.querySelector('[type=password]').value;
+        showToast('Signing in…');
+        try {
+            const data = await apiCall('/auth/login', 'POST', { email, password });
+            if (data.token) {
+                localStorage.setItem('bn_token', data.token);
+                localStorage.setItem('bn_user', JSON.stringify(data));
+                showToast('Signed in! Redirecting…');
+                setTimeout(() => window.location.href = 'account.html', 1500);
+            } else {
+                showToast(data.error || 'Wrong email or password', 'error');
+            }
+        } catch(err) {
+            showToast('Cannot reach server. Is the backend running?', 'error');
+        }
+    });
+
+    // ── REGISTER ─────────────────────────────────────────────
+    document.getElementById('register-form').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const inputs   = this.querySelectorAll('input');
+        const password = inputs[3].value;
+        const confirm  = inputs[4].value;
+
+        if (password !== confirm) {
+            showToast('Passwords do not match', 'error');
+            return;
+        }
+        if (password.length < 6) {
+            showToast('Password must be at least 6 characters', 'error');
+            return;
+        }
+
+        showToast('Creating account…');
+        try {
+            const data = await apiCall('/auth/register', 'POST', {
+                firstName : inputs[0].value,
+                lastName  : inputs[1].value,
+                email     : inputs[2].value,
+                password  : password
+            });
+            if (data.token) {
+                localStorage.setItem('bn_token', data.token);
+                localStorage.setItem('bn_user', JSON.stringify(data));
+                showToast('Account created! Welcome to BookNet.', 'success');
+                setTimeout(() => window.location.href = 'account.html', 1800);
+            } else {
+                showToast(data.error || 'Registration failed. Try a different email.', 'error');
+            }
+        } catch(err) {
+            showToast('Cannot reach server. Is the backend running?', 'error');
+        }
+    });
+</script>
+</body>
+</html>

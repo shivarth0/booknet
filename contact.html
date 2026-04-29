@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact — BookNet</title>
+    <link rel="stylesheet" href="assets/css/global.css">
+    <link rel="stylesheet" href="assets/css/layout.css">
+    <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body>
+
+<nav class="nav">
+    <div class="container nav-wrapper">
+        <a href="index.html" class="logo">BookNet</a>
+        <div class="search-container">
+            <div class="search-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div>
+            <input type="text" id="main-search" placeholder="Search…">
+        </div>
+        <div class="nav-links">
+            <a href="catalog.html">Catalog</a>
+            <a href="about.html">About</a>
+            <a href="contact.html" class="active">Contact</a>
+        </div>
+        <div class="nav-actions">
+            <a href="account.html" class="icon-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></a>
+            <a href="cart.html" class="icon-btn cart-trigger"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span id="cart-count">0</span></a>
+            <button class="hamburger"><span></span><span></span><span></span></button>
+        </div>
+    </div>
+</nav>
+<div class="mobile-nav">
+    <a href="catalog.html">Catalog</a>
+    <a href="about.html">About</a>
+    <a href="contact.html" class="active">Contact</a>
+    <a href="account.html">Account</a>
+    <a href="cart.html">Cart</a>
+</div>
+
+<div class="page-hero">
+    <div class="container">
+        <p class="eyebrow">Reach Out</p>
+        <h1 class="section-title">Connect With Us</h1>
+        <p class="body-lg">Have a question, suggestion, or just want to talk books? We'd love to hear from you.</p>
+    </div>
+</div>
+
+<main class="container">
+    <div class="contact-layout">
+
+        <!-- Info -->
+        <div class="contact-info-block">
+            <p class="eyebrow">Get in Touch</p>
+            <h2 class="section-title" style="margin: 12px 0 20px;">We're Here<br>For You.</h2>
+            <p>Whether you have questions about an order, feedback on the platform, or just want to connect — drop us a line. We typically respond within 24 hours.</p>
+
+            <div class="contact-detail">
+                <div class="contact-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                </div>
+                <div class="contact-detail-text">
+                    <label>Headquarters</label>
+                    <span>Clement Town, Subashnagar, Dehradun 248001</span>
+                </div>
+            </div>
+
+            <div class="contact-detail">
+                <div class="contact-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                </div>
+                <div class="contact-detail-text">
+                    <label>Email</label>
+                    <span>booknet@gmail.com</span>
+                </div>
+            </div>
+
+            <div class="contact-detail">
+                <div class="contact-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+                <div class="contact-detail-text">
+                    <label>Hours</label>
+                    <span>Mon–Fri: 09:00–18:00 · Sat: 10:00–14:00</span>
+                </div>
+            </div>
+
+            <div class="social-links">
+                <a href="#" class="social-btn">Instagram</a>
+                <a href="#" class="social-btn">Twitter / X</a>
+                <a href="#" class="social-btn">LinkedIn</a>
+            </div>
+        </div>
+
+        <!-- Form -->
+        <div class="contact-form-card">
+            <h3>Send a Message</h3>
+            <form id="contact-form">
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" class="form-input" placeholder="Your name" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" class="form-input" placeholder="you@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Subject</label>
+                    <select class="form-input">
+                        <option value="">Select a topic…</option>
+                        <option>General Inquiry</option>
+                        <option>Order Support</option>
+                        <option>Technical Issue</option>
+                        <option>Partnership</option>
+                        <option>Feedback</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Message</label>
+                    <textarea class="form-input" placeholder="Write your message here…" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%">Send Message</button>
+                <div id="form-feedback"></div>
+            </form>
+        </div>
+    </div>
+</main>
+
+<footer class="footer">
+    <div class="container">
+        <div class="footer-bottom">
+            <p>© 2026 BookNet Project. All rights reserved.</p>
+        </div>
+    </div>
+</footer>
+
+<script src="assets/js/main.js"></script>
+<script>
+    document.getElementById('contact-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const fb = document.getElementById('form-feedback');
+        fb.className = 'show';
+        fb.textContent = 'Sending…';
+        fb.style.background = 'var(--cream)';
+        fb.style.color = 'var(--muted)';
+        setTimeout(() => {
+            fb.className = 'show success';
+            fb.textContent = '✓ Message sent. We\'ll get back to you within 24 hours.';
+            this.reset();
+        }, 1400);
+    });
+</script>
+</body>
+</html>

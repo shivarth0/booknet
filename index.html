@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookNet — Modern Book Management</title>
+    <link rel="stylesheet" href="assets/css/global.css">
+    <link rel="stylesheet" href="assets/css/layout.css">
+    <link rel="stylesheet" href="assets/css/index.css">
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+    <div class="container nav-wrapper">
+        <a href="index.html" class="logo">BookNet</a>
+        <div class="search-container">
+            <div class="search-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div>
+            <input type="text" id="main-search" placeholder="Search title, author or ISBN…">
+        </div>
+        <div class="nav-links">
+            <a href="catalog.html">Catalog</a>
+            <a href="about.html">About</a>
+            <a href="contact.html">Contact</a>
+        </div>
+        <div class="nav-actions">
+            <a href="account.html" class="icon-btn" title="Account">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </a>
+            <a href="cart.html" class="icon-btn cart-trigger" title="Cart">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                <span id="cart-count">0</span>
+            </a>
+            <button class="hamburger" aria-label="Menu" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </div>
+</nav>
+
+<!-- Mobile Nav -->
+<div class="mobile-nav">
+    <a href="catalog.html">Catalog</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+    <a href="account.html">Account</a>
+    <a href="cart.html">Cart</a>
+</div>
+
+<main>
+    <!-- HERO -->
+    <section class="hero">
+        <div class="container hero-inner">
+            <div class="hero-text">
+                <p class="eyebrow">Spring 2026 Collection</p>
+                <h1 class="hero-tagline">Every Story<br><em>Deserves</em><br>A Reader.</h1>
+                <p class="body-lg" style="max-width:440px; margin-bottom:0;">A curated archive of literature, philosophy, and ideas — designed for the modern reader.</p>
+                <div class="hero-actions" style="margin-top:32px;">
+                    <a href="catalog.html" class="btn btn-primary btn-lg">Browse Catalog</a>
+                    <a href="about.html" class="btn btn-secondary btn-lg">Our Story</a>
+                </div>
+                <div class="hero-stats">
+                    <div>
+                        <div class="stat-val">2,400+</div>
+                        <div class="stat-label">Titles</div>
+                    </div>
+                    <div>
+                        <div class="stat-val">48</div>
+                        <div class="stat-label">Genres</div>
+                    </div>
+                    <div>
+                        <div class="stat-val">4.8★</div>
+                        <div class="stat-label">Avg. Rating</div>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="hero-book-stack">
+                    <div class="book-spine bs-1">FICTION</div>
+                    <div class="book-spine bs-2">HISTORY</div>
+                    <div class="book-spine bs-3">SCI-FI</div>
+                    <div class="book-spine bs-4">PHILOS</div>
+                    <div class="book-spine bs-5">MEMOIR</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MARQUEE -->
+    <div class="marquee-banner">
+        <div class="marquee-track" id="marquee-track">
+            <div class="marquee-item"><span class="marquee-dot"></span>Free shipping on orders over ₹599</div>
+            <div class="marquee-item"><span class="marquee-dot"></span>New arrivals every Monday</div>
+            <div class="marquee-item"><span class="marquee-dot"></span>Student discount — 15% off with ID</div>
+            <div class="marquee-item"><span class="marquee-dot"></span>BookNet Spring Sale — up to 40% off</div>
+            <div class="marquee-item"><span class="marquee-dot"></span>Free shipping on orders over ₹599</div>
+            <div class="marquee-item"><span class="marquee-dot"></span>New arrivals every Monday</div>
+            <div class="marquee-item"><span class="marquee-dot"></span>Student discount — 15% off with ID</div>
+            <div class="marquee-item"><span class="marquee-dot"></span>BookNet Spring Sale — up to 40% off</div>
+        </div>
+    </div>
+
+    <!-- CATEGORIES -->
+    <section class="categories-strip">
+        <div class="container">
+            <p class="eyebrow">Browse By Genre</p>
+            <div class="cat-scroll">
+                <div class="cat-pill active">All <span class="cat-count">16</span></div>
+                <div class="cat-pill">Fiction <span class="cat-count">5</span></div>
+                <div class="cat-pill">Sci-Fi <span class="cat-count">2</span></div>
+                <div class="cat-pill">Self-Help <span class="cat-count">2</span></div>
+                <div class="cat-pill">Business <span class="cat-count">2</span></div>
+                <div class="cat-pill">History <span class="cat-count">1</span></div>
+                <div class="cat-pill">Finance <span class="cat-count">1</span></div>
+                <div class="cat-pill">Philosophy <span class="cat-count">1</span></div>
+                <div class="cat-pill">Psychology <span class="cat-count">1</span></div>
+                <div class="cat-pill">Memoir <span class="cat-count">1</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURED -->
+    <section class="featured-section">
+        <div class="container">
+            <div class="section-header-row">
+                <div>
+                    <p class="eyebrow">Curated Picks</p>
+                    <h2 class="section-title">Featured Books</h2>
+                </div>
+                <a href="catalog.html" class="view-all-link">View All →</a>
+            </div>
+            <div class="books-grid" id="featured-books"></div>
+        </div>
+    </section>
+
+    <!-- PROMO BANNER -->
+    <div class="container">
+        <div class="promo-banner">
+            <div>
+                <p class="promo-eyebrow">Limited Time</p>
+                <h2 class="promo-title">Spring Reading<br>Festival — 30% Off</h2>
+                <p class="promo-body">Discover hundreds of discounted titles across every genre. Stack your shelf before the season ends.</p>
+            </div>
+            <div class="promo-actions">
+                <a href="catalog.html" class="btn btn-primary btn-lg">Shop the Sale</a>
+                <a href="about.html" class="btn btn-secondary btn-lg" style="border-color:rgba(255,255,255,0.2); color:var(--white);">Learn More</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- BESTSELLERS -->
+    <section class="featured-section" style="background: var(--cream); padding: 72px 0;">
+        <div class="container">
+            <div class="section-header-row">
+                <div>
+                    <p class="eyebrow">Top Sellers</p>
+                    <h2 class="section-title">Bestsellers</h2>
+                </div>
+                <a href="catalog.html?sort=bestseller" class="view-all-link">See Rankings →</a>
+            </div>
+            <div class="books-grid" id="bestsellers"></div>
+        </div>
+    </section>
+
+    <!-- NEW ARRIVALS -->
+    <section class="featured-section">
+        <div class="container">
+            <div class="section-header-row">
+                <div>
+                    <p class="eyebrow">Just Landed</p>
+                    <h2 class="section-title">New Arrivals</h2>
+                </div>
+                <a href="catalog.html?sort=newest" class="view-all-link">View All →</a>
+            </div>
+            <div class="books-grid" id="new-arrivals"></div>
+        </div>
+    </section>
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="index.html" class="logo">BookNet</a>
+                <p>A student-built platform for modern book discovery and management. Built with love and a lot of caffeine.</p>
+            </div>
+            <div class="footer-col">
+                <h5>Shop</h5>
+                <ul>
+                    <li><a href="catalog.html">Catalog</a></li>
+                    <li><a href="catalog.html?filter=new">New Arrivals</a></li>
+                    <li><a href="catalog.html?filter=sale">On Sale</a></li>
+                    <li><a href="catalog.html?filter=bestseller">Bestsellers</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h5>Account</h5>
+                <ul>
+                    <li><a href="account.html">My Orders</a></li>
+                    <li><a href="account.html#wishlist">Wishlist</a></li>
+                    <li><a href="auth.html">Sign In</a></li>
+                    <li><a href="auth.html#register">Register</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h5>Info</h5>
+                <ul>
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 BookNet Project. Developed by our team.</p>
+            <p>Dehradun, India</p>
+        </div>
+    </div>
+</footer>
+
+<script src="assets/js/main.js"></script>
+<script src="assets/js/catalog.js"></script>
+<script>
+    // Category pills click
+    document.querySelectorAll('.cat-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+            const genre = pill.textContent.trim().split(' ')[0];
+            window.location.href = genre === 'All' ? 'catalog.html' : `catalog.html?genre=${encodeURIComponent(genre)}`;
+        });
+    });
+</script>
+</body>
+</html>
